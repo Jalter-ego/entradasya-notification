@@ -49,6 +49,14 @@ describe('SMTP real sin dependencia de Mailpit', () => {
       auth: { user: 'smtp-user', pass: 'smtp-secret' } }));
   });
 
+  it('permite Mailpit en Docker con la opción explícita de SMTP sin TLS', () => {
+    smtpTransport();
+    createSmtpMailer({ host: 'mailpit', port: 1025, secure: false, allowInsecure: true, timeoutMs: 4000 }, 'demo@example.com');
+    expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({
+      ignoreTLS: true, requireTLS: false,
+    }));
+  });
+
   it('entrega HTML compilado desde HBS y texto con el destinatario solicitado', async () => {
     const transport = smtpTransport();
     const mailer = createSmtpMailer({ host: 'smtp.example.com', port: 587, secure: false, timeoutMs: 4000 }, 'EntradasYa <sender@example.com>');
@@ -68,7 +76,7 @@ describe('SMTP real sin dependencia de Mailpit', () => {
 
 describe('configuración SMTP', () => {
   function env() {
-    for (const key of ['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM']) vi.stubEnv(key, '');
+    for (const key of ['SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_ALLOW_INSECURE', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM']) vi.stubEnv(key, '');
     vi.stubEnv('INTERNAL_TOKEN_ORDERS', 'test-internal-notifications-0123456789');
     vi.stubEnv('PUBLIC_WEB_URL', 'http://localhost:5173');
   }
@@ -88,6 +96,14 @@ describe('configuración SMTP', () => {
   it('exige remitente para SMTP externo', () => {
     env(); vi.stubEnv('SMTP_HOST', 'smtp.example.com');
     expect(() => loadConfig()).toThrow('MAIL_FROM');
+  });
+  it('requiere habilitar explícitamente SMTP sin TLS para la demo', () => {
+    env();
+    expect(loadConfig().smtp.allowInsecure).toBe(false);
+    vi.stubEnv('SMTP_ALLOW_INSECURE', 'true');
+    expect(loadConfig().smtp.allowInsecure).toBe(true);
+    vi.stubEnv('SMTP_ALLOW_INSECURE', 'incorrecto');
+    expect(() => loadConfig()).toThrow('SMTP_ALLOW_INSECURE');
   });
   it('rechaza remitentes de ejemplo/local antes de intentar enviar', () => {
     env(); vi.stubEnv('SMTP_HOST', 'smtp.sendgrid.net');

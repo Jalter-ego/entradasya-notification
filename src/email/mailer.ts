@@ -71,15 +71,16 @@ export function createSmtpMailer(smtp: Config['smtp'], from: string): Mailer {
   const secrets = smtp.password ? [smtp.password, Buffer.from(smtp.password).toString('base64'),
     Buffer.from(`\0${smtp.user ?? ''}\0${smtp.password}`).toString('base64')] : [];
   const local = ['127.0.0.1', 'localhost', '::1', '[::1]'].includes(smtp.host.toLowerCase());
+  const allowPlaintext = local || smtp.allowInsecure === true;
   const transport = nodemailer.createTransport({
     host: smtp.host,
     port: smtp.port,
     secure: smtp.secure,
     auth: smtp.user ? { user: smtp.user, pass: smtp.password } : undefined,
     // 465: TLS desde el inicio. 587: conexión inicial + STARTTLS obligatorio.
-    // Solo el servidor de pruebas en loopback puede trabajar sin cifrado.
-    ignoreTLS: local && !smtp.secure,
-    requireTLS: !local && !smtp.secure,
+    // Mailpit en la red Docker requiere habilitar SMTP_ALLOW_INSECURE.
+    ignoreTLS: allowPlaintext && !smtp.secure,
+    requireTLS: !allowPlaintext && !smtp.secure,
     connectionTimeout: smtp.timeoutMs,
     greetingTimeout: smtp.timeoutMs,
     socketTimeout: smtp.timeoutMs,

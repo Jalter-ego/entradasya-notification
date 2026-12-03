@@ -7,6 +7,8 @@ export interface Config {
     host: string;
     port: number;
     secure: boolean;
+    /** Permite SMTP sin TLS únicamente cuando se habilita para una demo local. */
+    allowInsecure?: boolean;
     user?: string;
     password?: string;
     /** Límite de cada envío; debe ser menor que el timeout de orders (HTTP_TIMEOUT_MS). */
@@ -83,6 +85,7 @@ export function loadConfig(): Config {
       host: smtpHost,
       port: smtpPort,
       secure: smtpSecure,
+      allowInsecure: boolean('SMTP_ALLOW_INSECURE', false),
       user,
       password,
       timeoutMs: integer('SMTP_TIMEOUT_MS', 4_000, 100, 60_000),
