@@ -73,6 +73,7 @@ Si falla un envío, `purchase_email_failed` incluye `smtpCode`, `smtpResponseCod
 | `LOG_LEVEL` | `debug`, `info`, `warn`, `error` o `silent`. |
 | `INTERNAL_TOKEN_ORDERS` | Token del par orders ↔ notifications, ≥ 24 caracteres. **Igual** a `NOTIFICATIONS_INTERNAL_TOKEN` del `.env` de orders. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | SMTP real: host del proveedor, `587`/`false` o `465`/`true`. Alternativa local: `127.0.0.1`, `1025`, `false`. |
+| `SMTP_ALLOW_INSECURE` | `false` por defecto. Para Mailpit sin TLS en la red Docker: `true`, junto con `SMTP_SECURE=false`. |
 | `SMTP_USER`, `SMTP_PASSWORD` | Credenciales del proveedor (SendGrid: usuario literal `apikey` y API key). Deben configurarse juntas. |
 | `SMTP_TIMEOUT_MS` | Límite de cada envío; `4000`. Menor que `HTTP_TIMEOUT_MS` de orders (`5000`), para responder antes de que orders corte. |
 | `MAIL_FROM` | Remitente autorizado por el proveedor; obligatorio para SMTP externo. El valor `.local` es solo para pruebas. |
