@@ -65,6 +65,9 @@ export function internalRouter({ mailer, internalToken, publicWebUrl, timezone }
         text: email.text,
         html: email.html,
         // Mismo Message-ID en cada reenvío de la misma orden: un cliente de correo puede agruparlos.
+        // Semgrep lo confunde con HTML armado a mano: es el encabezado Message-ID del email
+        // (RFC 5322) y orderId ya viene validado como UUID por el schema de zod.
+        // nosemgrep: javascript.express.security.injection.raw-html-format.raw-html-format
         messageId: `<compra-${input.orderId}@entradasya.local>`,
         headers: { 'X-EntradasYa-Order': input.orderId },
       });
