@@ -233,6 +233,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      IMAGE: entradasya-notification:${{ github.sha }}
     steps:
       - name: Descargar imagen
         uses: actions/download-artifact@v7
