@@ -1,0 +1,17 @@
+{
+  "_doc": "Excepciones TEMPORALES del gate de OSV-Scanner. Cada una vence en 'expires' (AAAA-MM-DD) y desde ese día vuelve a bloquear. Solo para vulnerabilidades sin imagen base corregida todavía.",
+  "exceptions": [
+    {
+      "id": "DEBIAN-CVE-2026-136270",
+      "package": "glibc",
+      "expires": "2026-12-15",
+      "reason": "Debian publicó el fix (2.41-12+deb13u6) el 2026-12-08, pero gcr.io/distroless/nodejs24-debian13 sigue en deb13u5. Retirar cuando distroless se actualice."
+    },
+    {
+      "id": "DEBIAN-CVE-2026-84243",
+      "package": "glibc",
+      "expires": "2026-12-15",
+      "reason": "gettext + variable LANGUAGE: requiere que el atacante controle el entorno del proceso. Fix en Debian, distroless aún sin reconstruir."
+    }
+  ]
+}

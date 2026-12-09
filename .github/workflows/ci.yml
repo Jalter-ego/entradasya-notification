@@ -209,8 +209,16 @@ jobs:
       - name: Gate (HIGH/CRITICAL con fix disponible)
         shell: python3 {0}
         run: |
-          import json, sys
+          import json, sys, datetime
+          today = datetime.date.today().isoformat()
+          exceptions = {}
+          for e in json.load(open("src/osv-exceptions.json"))["exceptions"]:
+              if e["expires"] >= today:
+                  exceptions[e["id"]] = e
+              else:
+                  print(f'Excepción VENCIDA (vuelve a bloquear): {e["id"]} ({e["expires"]})')
           blocking = []
+          excepted = []
           results = []
           for name in ("osv-image.json", "osv-deps.json"):
               try:
@@ -238,8 +246,20 @@ jobs:
                           for rng in aff.get("ranges", [])
                           for event in rng.get("events", [])
                       )
-                      if fixed:
-                          blocking.append(f'{info.get("name")} {info.get("version")}  {",".join(group["ids"])}  CVSS {score}')
+                      ids = group.get("ids", [])
+                      hit = next((exceptions[i] for i in ids if i in exceptions), None)
+                      if fixed and hit:
+                          excepted.append(
+                              f'{info.get("name")} {info.get("version")}  {",".join(ids)}  CVSS {score}'
+                              f' (vence {hit["expires"]}: {hit["reason"]})'
+                          )
+                      elif fixed:
+                          blocking.append(
+                              f'{info.get("name")} {info.get("version")}  {",".join(ids)}  CVSS {score}'
+                          )
+          if excepted:
+              print("Aceptadas temporalmente (osv-exceptions.json):")
+              print("\n".join(sorted(set(excepted))))
           if blocking:
               print("Vulnerabilidades HIGH/CRITICAL con fix disponible:")
               print("\n".join(sorted(set(blocking))))
